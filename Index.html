@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 Felices 7 Meses, Mi Amor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff0f5, #ffe4ec, #ffd6e0);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container { max-width: 480px; margin: 0 auto; }
+
+        .header { text-align: center; padding: 20px; }
+        .header h1 { font-size: 1.5rem; color: #d63384; margin-bottom: 5px; }
+        .header p { color: #8b4a6b; font-size: 0.95rem; }
+
+        /* ⏱️ CONTADOR */
+        .time-section {
+            background: #fff; border-radius: 20px;
+            padding: 30px 20px; margin-bottom: 25px; text-align: center;
+        }
+        .time-section h2 { font-size: 1.2rem; color: #d63384; margin-bottom: 20px; }
+        .time-counter { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .time-box { background: #fce4ec; border-radius: 12px; padding: 12px 8px; min-width: 60px; }
+        .time-value { font-size: 1.3rem; font-weight: bold; color: #c22e76; }
+        .time-label { font-size: 0.65rem; color: #8b4a6b; margin-top: 3px; text-transform: uppercase; }
+        .time-note { margin-top: 15px; font-size: 0.8rem; color: #a06484; font-style: italic; }
+
+        /* ✉️ SECCIÓN CARTA */
+        .letter-section {
+            background: #fff; border-radius: 20px;
+            padding: 30px 20px 36px; margin-bottom: 25px; text-align: center;
+            overflow: hidden;
+        }
+        .letter-section h2 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.6rem; font-weight: 700; color: #6b1330; margin-bottom: 8px;
+        }
+        .letter-sub {
+            font-family: 'Patrick Hand', Georgia, serif; font-style: italic;
+            font-size: 1rem; color: #7a5a66; margin-bottom: 0;
+        }
+
+        /* SOBRE ABIERTO CON LA CARTA ASOMADA */
+        .envelope {
+            position: relative; width: 260px; height: 240px;
+            margin: -50px auto 0; cursor: pointer;
+            filter: drop-shadow(0 10px 16px rgba(120, 70, 40, .28));
+            -webkit-tap-highlight-color: transparent;
+        }
+        .env-back {
+            position: absolute; left: 0; bottom: 0; width: 100%; height: 150px;
+            background: #cf9f84; border-radius: 14px;
+        }
+        .env-flap {
+            position: absolute; left: 0; bottom: 150px; width: 100%; height: 90px;
+            background: #c4947a; clip-path: polygon(0 100%, 50% 0, 100% 100%);
+        }
+        .env-paper {
+            position: absolute; left: 50%; bottom: 70px; width: 215px; height: 145px;
+            transform: translateX(-50%);
+            background: #fff; border-radius: 6px; padding: 24px 16px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,.12);
+            transition: transform .45s ease;
+        }
+        .envelope:hover .env-paper { transform: translateX(-50%) translateY(-8px); }
+        .envelope.open .env-paper  { transform: translateX(-50%) translateY(-34px); }
+        .env-paper h4 {
+            font-family: 'Caveat', 'Segoe Print', cursive; font-weight: 700;
+            font-size: 1.3rem; color: #8a1f4b; margin-bottom: 6px; white-space: nowrap;
+        }
+        .env-paper p {
+            font-family: 'Patrick Hand', 'Segoe UI', sans-serif;
+            font-size: .8rem; color: #9b8f94; line-height: 1.3;
+        }
+        .env-front {
+            position: absolute; left: 0; bottom: 0; width: 100%; height: 150px;
+            border-radius: 14px; overflow: hidden; pointer-events: none;
+        }
+        .env-front svg { display: block; width: 100%; height: 100%; }
+
+        /* 📜 CARTA EN VENTANA (MODAL) */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(70, 20, 45, .55);
+            -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px; opacity: 0; visibility: hidden;
+            transition: opacity .35s ease, visibility .35s ease;
+        }
+        .modal-overlay.show { opacity: 1; visibility: visible; }
+
+        .modal-card {
+            position: relative; width: 100%; max-width: 400px; max-height: 86vh;
+            overflow-y: auto; border-radius: 22px;
+            background-color: #fffdf8;
+            background-image: repeating-linear-gradient(
+                transparent, transparent 31px, #ece6f3 31px, #ece6f3 32px);
+            background-attachment: local;
+            box-shadow: 0 20px 50px rgba(60, 10, 35, .4);
+            padding: 22px 26px 34px;
+            transform: translateY(40px) scale(.96);
+            transition: transform .45s cubic-bezier(.2,.8,.2,1);
+        }
+        .modal-overlay.show .modal-card { transform: translateY(0) scale(1); }
+
+        .modal-top {
+            position: sticky; top: 0; z-index: 2;
+            display: flex; justify-content: center; align-items: center;
+            height: 40px; margin-bottom: 14px;
+        }
+        .modal-tag {
+            background: #fbd5e5; color: #b02668; font-size: .78rem; font-weight: 600;
+            padding: 6px 16px; border-radius: 20px;
+        }
+        .modal-close {
+            position: absolute; right: -10px; top: -6px;
+            width: 38px; height: 38px; border-radius: 50%;
+            background: #fff; color: #8b4a6b; font-size: 1.1rem; cursor: pointer;
+            border: 2px solid #9ec8ff; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+        }
+
+        .modal-card h3 {
+            font-family: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
+            font-size: 2rem; color: #5b1a35; line-height: 48px; margin-bottom: 16px;
+        }
+        .modal-card p {
+            font-family: 'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive;
+            font-size: 1.12rem; line-height: 32px; color: #4a2a3a; margin-bottom: 32px;
+        }
+        .modal-card p.firma {
+            font-family: 'Caveat', 'Segoe Print', cursive; font-size: 1.5rem;
+            color: #b02668; text-align: right; margin-bottom: 0;
+        }
+
+        /* 📸 RECUERDOS */
+        .memories-section {
+            background: #fff; border-radius: 20px;
+            padding: 30px 20px; margin-bottom: 25px; text-align: center;
+        }
+        .memories-section h2 { font-size: 1.2rem; color: #d63384; margin-bottom: 25px; }
+        .memories-stack { display: flex; flex-direction: column; gap: 22px; align-items: center; }
+
+        .memory-item {
+            width: 85%; background: #fff; padding: 10px 10px 12px;
+            border-radius: 4px; box-shadow: 0 4px 14px rgba(120, 50, 80, .2);
+            transition: transform 0.3s ease;
+        }
+        .memory-item:nth-child(odd)  { transform: rotate(-3deg); }
+        .memory-item:nth-child(even) { transform: rotate(3deg); }
+        .memory-item:hover { transform: rotate(0deg) scale(1.03); }
+
+        /* La foto: se ve el degradado rosa mientras no cargue la imagen */
+        .memory-img {
+            width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block;
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+            border-radius: 2px;
+        }
+        .memory-caption { margin-top: 10px; font-size: 0.85rem; color: #8b4a6b; }
+
+        /* 💖 DETALLITOS */
+        .things-section {
+            background: #fff; border-radius: 20px; padding: 30px 20px; margin-bottom: 25px;
+        }
+        .things-section h2 { font-size: 1.2rem; color: #d63384; text-align: center; margin-bottom: 20px; }
+        .thing { border-radius: 10px; padding: 15px; margin-bottom: 10px; }
+        .yell { background: #fff9c4; }
+        .pink { background: #f8bbd0; }
+        .peach { background: #ffccbc; }
+        .lav { background: #e1bee7; }
+
+        /* 💕 FINAL */
+        .final-section {
+            background: linear-gradient(135deg, #d63384, #b02668);
+            border-radius: 20px; padding: 25px 20px; text-align: center;
+            color: white; margin-bottom: 40px;
+        }
+        .final-section h2 { font-size: 1.1rem; margin-bottom: 10px; }
+        .final-section p { font-size: 0.9rem; line-height: 1.7; }
+
+        /* 🎵 BOTÓN DE MÚSICA */
+        .music-btn {
+            position: fixed; right: 16px; bottom: 16px; z-index: 99;
+            width: 52px; height: 52px; border-radius: 50%; border: none;
+            background: #d63384; color: #fff; font-size: 22px; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(214, 51, 132, .5);
+        }
+        .music-btn.playing { animation: pulso 1.6s infinite; }
+        @keyframes pulso {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* 🔤 TÍTULOS: letra serif elegante */
+        .header h1, .time-section h2, .letter-section h2, .memories-section h2,
+        .things-section h2, .final-section h2 {
+            font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            font-weight: 700; color: #6b1330; letter-spacing: .2px;
+        }
+        .time-section h2, .memories-section h2, .things-section h2 { font-size: 1.5rem; }
+        .final-section h2 { color: #fff; font-size: 1.4rem; }
+
+        /* 🗓️ ENCABEZADO CON ETIQUETA */
+        .header { position: relative; text-align: center; padding: 26px 10px 8px; }
+        .date-badge {
+            display: inline-block; margin-bottom: 18px;
+            border: 2px dashed #e0457f; background: #fde4ee; color: #b02668;
+            font-weight: 700; font-size: .78rem; letter-spacing: .08em; line-height: 1.6;
+            padding: 8px 24px; border-radius: 12px;
+        }
+        .header h1 { font-size: 2.1rem; line-height: 1.25; margin-bottom: 0; }
+        .dash-line { margin: 20px 6px 0; border-top: 2px dashed #e7b9cb; }
+        .deco { position: absolute; font-size: 1.5rem; pointer-events: none; }
+        .deco.d1 { top: 6px; left: 4px; transform: rotate(-12deg); }
+        .deco.d2 { top: 52px; right: 6px; }
+        .deco.d3 { bottom: 44px; right: 14px; transform: rotate(10deg); }
+
+        /* 💖 LLUVIA DE CORAZONES */
+        .love-btn {
+            margin-top: 18px; background: #fff; color: #b02668; border: none;
+            padding: 13px 28px; border-radius: 30px; font-size: 1rem; font-weight: 700;
+            cursor: pointer; box-shadow: 0 6px 16px rgba(60, 10, 35, .3);
+            transition: transform .15s ease; -webkit-tap-highlight-color: transparent;
+        }
+        .love-btn:hover { transform: scale(1.05); }
+        .love-btn:active { transform: scale(.94); }
+        .heart-fall {
+            position: fixed; top: -50px; z-index: 200; pointer-events: none;
+            user-select: none; animation: caer linear forwards;
+        }
+        @keyframes caer {
+            0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--dx), 115vh) rotate(var(--rot)); opacity: .85; }
+        }
+
+        /* 🖼️ FOTO EN VENTANA */
+        .memory-item { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .memories-hint {
+            font-style: italic; font-size: .85rem; color: #a06484;
+            margin: -14px 0 22px;
+        }
+        .foto-card {
+            position: relative; width: 100%; max-width: 420px;
+            background: #fffdf8; border-radius: 22px; padding: 16px 16px 22px;
+            box-shadow: 0 20px 50px rgba(60, 10, 35, .4);
+            transform: translateY(40px) scale(.96);
+            transition: transform .45s cubic-bezier(.2,.8,.2,1);
+        }
+        .modal-overlay.show .foto-card { transform: translateY(0) scale(1); }
+        .foto-card .modal-close { z-index: 3; top: -12px; right: -8px; }
+        .foto-card img {
+            display: block; width: 100%; max-height: 68vh; object-fit: contain;
+            border-radius: 12px; background: #fce4ec;
+        }
+        .foto-caption {
+            font-family: 'Caveat', 'Segoe Print', cursive; font-size: 1.6rem;
+            color: #5b1a35; text-align: center; margin-top: 14px;
+        }
+    
+        /* 💞 ¿ME AMAS? */
+        .love-section {
+            background: #fff; border-radius: 20px;
+            padding: 30px 20px 34px; margin-bottom: 40px; text-align: center;
+        }
+        .love-section h2 {
+            font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+            font-size: 1.6rem; color: #6b1330;
+        }
+        .love-buttons {
+            display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+            gap: 16px; margin-top: 22px;
+        }
+        .btn-si, .btn-no {
+            border: none; border-radius: 40px; font-weight: 700; cursor: pointer;
+            padding: .7em 1.5em; transition: font-size .3s ease, transform .15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-si {
+            font-size: 1.1rem; color: #fff;
+            background: linear-gradient(135deg, #e0457f, #b02668);
+            box-shadow: 0 6px 16px rgba(176, 38, 104, .4);
+        }
+        .btn-no {
+            font-size: 1.1rem; color: #6b5a63; background: #ece5e9;
+        }
+        .btn-si:active, .btn-no:active { transform: scale(.95); }
+        .love-answer {
+            display: none; margin-top: 22px;
+            font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+            font-size: 1.8rem; line-height: 1.3; color: #b02668;
+        }
+        .love-answer.show { display: block; animation: aparecer .6s ease both; }
+        @keyframes aparecer {
+            0% { opacity: 0; transform: scale(.7); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* 🎵 DOS BOTONES DE MÚSICA */
+        .music-controls {
+            position: fixed; right: 16px; bottom: 16px; z-index: 99;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .music-controls .music-btn { position: relative; right: auto; bottom: auto; }
+        .music-btn .num {
+            position: absolute; top: -5px; right: -5px;
+            width: 20px; height: 20px; border-radius: 50%;
+            background: #fff; color: #b02668; font-size: .72rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,.25);
+        }
+</style>
+</head>
+<body>
+
+    <!-- 💌 CARTA EN VENTANA -->
+    <div class="modal-overlay" id="miCarta" onclick="cerrarSiFondo(event)">
+        <div class="modal-card">
+            <div class="modal-top">
+                <button class="modal-close" onclick="toggleCarta(event)" aria-label="Cerrar">✕</button>
+            </div>
+            <h3>Para ti, mi amor,</h3>
+            <p>No existen suficientes palabras en el mundo para poder describir lo que siento por ti, pero voy a intentarlo una y mil veces, porque tú te mereces saber cada día lo increíble que eres y lo afortunado que me siento de tenerte en mi vida. ✨</p>
+            <p>Desde que llegaste a mi mundo, todo cambió de una manera que jamás imaginé. Antes de ti, los días pasaban sin mucho sentido, pero ahora cada mañana al despertar, lo primero que hago es sonreír porque sé que existes, que estás aquí, y que compartimos este camino juntos. ☀️ Tú le diste color a mis días más grises, tú le diste calma a mis momentos de inseguridad, y tú me enseñaste lo que es amar y ser amado de verdad, con el corazón en la mano y sin miedo a nada. 🥺❤️</p>
+            <p>Me enamoro de ti cada día un poquito más. Me enamoro de tu sonrisa, que es mi paisaje favorito. Me enamoro de tu voz, que es mi melodía más bonita. Me enamoro de tus abrazos, que son mi hogar, mi refugio seguro donde todo está bien. Me enamoro de tu forma de ver la vida, de tu bondad infinita, de cómo me miras y haces sentir que soy la persona más especial del universo. 🌍💫</p>
+            <p>No te quiero solo para los momentos bonitos, te quiero para todo. Te quiero para las risas interminables, para los días tranquilos en los que no necesitamos hacer nada más que estar juntos. Te quiero para cuando las cosas se pongan difíciles, para sostenernos de la mano y caminar juntos superando cualquier obstáculo. Te quiero para celebrar tus logros como si fueran míos, y para secar tus lágrimas cuando el mundo te haga sentir pequeña. 🧸🔒</p>
+            <p>Eres mi compañera, mi mejor amiga, mi amor más grande y mi sueño hecho realidad. No sé qué hice bien en la vida para merecer a alguien como tú, pero te doy gracias a Dios, al universo y a la vida por haberte cruzado en mi camino. Prometo cuidarte, respetarte, valorarte y amarte cada día un poco más, incluso cuando no sea fácil, porque tú eres mi elección, hoy, mañana y siempre. 💍✨</p>
+            <p>Mi amor por ti no tiene fin, no tiene medida, no tiene condiciones. Es simplemente tuyo, y siempre lo será. Gracias por existir, gracias por ser tú, y gracias por dejarme ser parte de tu historia. Eres lo más bonito que me ha pasado, y no importa lo que nos depare el futuro, siempre voy a elegirte a ti, sin dudarlo ni un segundo. 💘</p>
+            <p>Te amo con toda mi alma, con cada latido de mi corazón, con todo lo que soy. Te amo hoy, te amo mañana, y te amaré por siempre y para siempre.</p>
+        </div>
+    </div>
+
+    <!-- 🎵 MÚSICA: pon tus dos canciones en la misma carpeta (o cambia los nombres aquí) -->
+    <audio id="musica1" src="musica.mp3" loop preload="auto"></audio>
+    <audio id="musica2" src="musica2.mp3" loop preload="auto"></audio>
+    <div class="music-controls">
+        <button class="music-btn" id="btnMusica1" onclick="toggleMusica(1)" title="Primera música">
+            <span class="ico">🎵</span><span class="num">1</span>
+        </button>
+        <button class="music-btn" id="btnMusica2" onclick="toggleMusica(2)" title="Segunda música">
+            <span class="ico">🎶</span><span class="num">2</span>
+        </button>
+    </div>
+
+    <div class="container" style="padding-top: 20px;">
+
+        <!-- ⏱️ CONTADOR -->
+        <div class="time-section">
+            <h2>Nuestro Tiempo Juntos 💕</h2>
+            <div class="time-counter">
+                <div class="time-box"><div class="time-value" id="meses">0</div><div class="time-label">Meses</div></div>
+                <div class="time-box"><div class="time-value" id="dias">0</div><div class="time-label">Días</div></div>
+                <div class="time-box"><div class="time-value" id="horas">00</div><div class="time-label">Horas</div></div>
+                <div class="time-box"><div class="time-value" id="minutos">00</div><div class="time-label">Min</div></div>
+                <div class="time-box"><div class="time-value" id="segundos">00</div><div class="time-label">Seg</div></div>
+            </div>
+        </div>
+
+        <!-- ✉️ CARTA -->
+        <div class="letter-section">
+            <h2>Una Carta Para Ti 💌</h2>
+            <p class="letter-sub">Toca la carta y descubre una sorpresa</p>
+
+            <div class="envelope" id="miSobre" onclick="toggleCarta()">
+                <div class="env-back"></div>
+                <div class="env-flap"></div>
+                <div class="env-paper">
+                    <h4>Para ti, mi amor,</h4>
+                    <p>Toca para leer la carta completa...</p>
+                </div>
+                <div class="env-front">
+                    <svg viewBox="0 0 260 150" preserveAspectRatio="none" aria-hidden="true">
+                        <polygon points="0,0 130,82 0,150" fill="#dcb69c"/>
+                        <polygon points="260,0 130,82 260,150" fill="#d6ae93"/>
+                        <polygon points="0,150 130,72 260,150" fill="#e4c2aa"/>
+                        <polyline points="0,0 130,82 260,0" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+                        <polyline points="0,150 130,72 260,150" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 💕 LLUVIA DE AMOR -->
+        <div class="final-section">
+            <h2>¡Lluvia de Amor para Ti! 💧❤️</h2>
+            <p>Siempre te amaré, mi chiquita hermosa ❤️</p>
+            <button class="love-btn" onclick="lluviaDeAmor()">Presiona aquí 💖</button>
+        </div>
+
+        <!-- 💞 ¿ME AMAS? -->
+        <div class="love-section">
+            <h2>¿Me amas? 💕</h2>
+            <div class="love-buttons" id="botonesAmor">
+                <button class="btn-si" id="btnSi" onclick="respondeSi()">Sí 💖</button>
+                <button class="btn-no" id="btnNo" onclick="respondeNo()">No 💔</button>
+            </div>
+            <p class="love-answer" id="respuesta">Yo también te amo, Amorcito 💖</p>
+        </div>
+    </div>
+
+    <script>
+        // ⏱️ FECHA DE INICIO: 20-05-2026 a las 7:00 pm, hora de Perú (UTC-5)
+        const INICIO = { anio: 2026, mes: 5, dia: 20, hora: 19, minuto: 0 };   // mes: 1 = enero ... 12 = diciembre
+        const OFFSET_PERU = -5;                                                 // Perú no cambia de horario
+
+        // Reloj de pared de Perú, para que el contador sea igual sin importar dónde esté la persona
+        function ahoraPeru() { return Date.now() + OFFSET_PERU * 3600 * 1000; }
+        function marca(mesesExtra) {
+            return Date.UTC(INICIO.anio, INICIO.mes - 1 + mesesExtra, INICIO.dia, INICIO.hora, INICIO.minuto, 0);
+        }
+
+        function actualizarContador() {
+            const n = ahoraPeru();
+            const set = (id, v, pad) => document.getElementById(id).textContent = pad ? String(v).padStart(2, '0') : v;
+
+            if (n < marca(0)) {
+                set('meses', 0); set('dias', 0); set('horas', 0, true); set('minutos', 0, true); set('segundos', 0, true);
+                return;
+            }
+
+            // meses completos de calendario (del 20 al 20)
+            const f = new Date(n);
+            let meses = (f.getUTCFullYear() - INICIO.anio) * 12 + (f.getUTCMonth() - (INICIO.mes - 1));
+            if (marca(meses) > n) meses--;
+
+            let resto = n - marca(meses);
+            const dias = Math.floor(resto / 86400000);  resto -= dias * 86400000;
+            const horas = Math.floor(resto / 3600000);  resto -= horas * 3600000;
+            const minutos = Math.floor(resto / 60000);  resto -= minutos * 60000;
+            const segundos = Math.floor(resto / 1000);
+
+            set('meses', meses); set('dias', dias);
+            set('horas', horas, true); set('minutos', minutos, true); set('segundos', segundos, true);
+        }
+        actualizarContador();
+        setInterval(actualizarContador, 1000);
+
+        // 🎵 MÚSICA: dos canciones, un botón para cada una
+        // (los navegadores no permiten autoplay: empieza al primer toque)
+        const canciones = {
+            1: { audio: document.getElementById('musica1'), btn: document.getElementById('btnMusica1'), icono: '🎵' },
+            2: { audio: document.getElementById('musica2'), btn: document.getElementById('btnMusica2'), icono: '🎶' }
+        };
+
+        function detener(n) {
+            const c = canciones[n];
+            c.audio.pause();
+            c.btn.querySelector('.ico').textContent = c.icono;
+            c.btn.classList.remove('playing');
+        }
+
+        function toggleMusica(n) {
+            const c = canciones[n];
+            const otra = n === 1 ? 2 : 1;
+            if (c.audio.paused) {
+                detener(otra);                       // solo suena una a la vez
+                c.audio.play().then(() => {
+                    c.btn.querySelector('.ico').textContent = '⏸️';
+                    c.btn.classList.add('playing');
+                }).catch(() => {});
+            } else {
+                detener(n);
+            }
+        }
+
+        // ✉️ ABRIR/CERRAR CARTA
+        let cartaAbierta = false;
+        function toggleCarta(event) {
+            if (event) event.stopPropagation();
+            cartaAbierta = !cartaAbierta;
+            const sobre = document.getElementById('miSobre');
+            const carta = document.getElementById('miCarta');
+
+            if (cartaAbierta) {
+                sobre.classList.add('open');
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => carta.classList.add('show'), 450);
+                if (canciones[1].audio.paused && canciones[2].audio.paused) toggleMusica(1);   // arranca la primera música
+            } else {
+                carta.classList.remove('show');
+                document.body.style.overflow = '';
+                setTimeout(() => sobre.classList.remove('open'), 300);
+            }
+        }
+        function cerrarSiFondo(e) {
+            if (e.target.id === 'miCarta') toggleCarta();
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && cartaAbierta) toggleCarta();
+        });
+
+        // 💖 LLUVIA DE CORAZONES
+        function lluviaDeAmor() {
+            const corazones = ['❤️', '💖', '💗', '💕', '💘', '🩷', '💝'];
+            const total = 70;
+            for (let i = 0; i < total; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('span');
+                    const dur = 3 + Math.random() * 3;
+                    el.className = 'heart-fall';
+                    el.textContent = corazones[Math.floor(Math.random() * corazones.length)];
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.fontSize = (18 + Math.random() * 28) + 'px';
+                    el.style.animationDuration = dur + 's';
+                    el.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+                    el.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), dur * 1000 + 200);
+                }, i * 60);
+            }
+        }
+
+        // 💞 ¿ME AMAS?
+        // Cada vez que presiona "No", el botón "Sí" crece. El "No" mantiene su tamaño.
+        let vecesNo = 0;
+        const CRECE = 0.45;   // cuánto crece el "Sí" en cada clic (en rem)
+        const btnSi = document.getElementById('btnSi');
+
+        function respondeNo() {
+            vecesNo++;
+            btnSi.style.fontSize = (1.1 + vecesNo * CRECE) + 'rem';
+        }
+        function respondeSi() {
+            document.getElementById('botonesAmor').style.display = 'none';
+            document.getElementById('respuesta').classList.add('show');
+            lluviaDeAmor();
+        }
+    </script>
+</body>
+</html>
